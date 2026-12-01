@@ -1,13 +1,14 @@
 <template>
   <div v-if="product">
     <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 24px;">
-      <div style="background: #eee; border-radius: var(--radius); aspect-ratio: 1; overflow: hidden; position: relative;">
+      <div style="border-radius: 20px; aspect-ratio: 4 / 3; overflow: hidden; position: relative; border: 1px solid var(--color-line); box-shadow: var(--shadow-sm);">
         <img
           v-if="product.primary_image_url"
           :src="product.primary_image_url"
           :alt="product.name"
           style="width: 100%; height: 100%; object-fit: cover;"
         />
+        <ProductArt v-else :slug="product.slug" :kind="artKind(product)" :title="product.name" style="width: 100%; height: 100%; display: block;" />
         <button
           v-if="auth.isAuthenticated"
           style="position: absolute; top: 10px; inset-inline-end: 10px; background: #fff; border: none; border-radius: 999px; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 1px 4px rgba(0,0,0,.15);"
@@ -21,8 +22,9 @@
       <div>
         <h1 style="margin: 0 0 6px;">{{ product.name }}</h1>
         <RatingStars :rating="product.average_rating" :count="product.review_count" />
-        <p style="font-size: 22px; font-weight: 700; color: var(--color-primary); margin: 10px 0 12px;">
-          {{ product.price }} $
+        <p style="margin: 10px 0 12px;">
+          <span style="font-size: 26px; font-weight: 800; color: var(--color-primary);">{{ formatPrice(product.price) }}</span>
+          <span style="font-size: 13px; font-weight: 700; color: #6b6b68; margin-inline-start: 6px;">{{ $t("products.currency") }}</span>
         </p>
         <span v-if="product.in_stock" class="badge-success">{{ $t("product.in_stock") }}</span>
         <span v-else class="badge-danger">{{ $t("product.out_of_stock") }}</span>
@@ -102,6 +104,7 @@ const cart = useCartStore();
 const auth = useAuthStore();
 const wishlist = useWishlistStore();
 const { t } = useI18n();
+const { formatPrice, artKind } = useFormat();
 
 const product = ref(null);
 const reviews = ref([]);
@@ -119,7 +122,8 @@ async function loadProduct() {
 }
 
 async function loadReviews() {
-  reviews.value = await request(`/products/${route.params.slug}/reviews`);
+  const revData = await request(`/products/${route.params.slug}/reviews`);
+  reviews.value = revData.results || revData;
 }
 
 async function addToCart() {

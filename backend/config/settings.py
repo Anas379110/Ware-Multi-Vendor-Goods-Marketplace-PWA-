@@ -79,14 +79,14 @@ DATABASES = {
 }
 
 # --- Redis (Cache / Sessions / Cart) ---
+# REDIS_URL يقود نوع الـ cache: redis:// للإنتاج، locmem:// للتطوير المحلي
+# دون خدمات خارجية. الوضع الافتراضي يبقى Redis محلياً كي يظهر أي نسيان
+# للمتغير في الإنتاج بوضوح بدل فقدان صامت للجلسات.
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
-CACHES = {
-    "default": {
-        "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": REDIS_URL,
-        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
-    }
-}
+if REDIS_URL.startswith("locmem"):
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "ware-local"}}
+else:
+    CACHES = {"default": env.cache("REDIS_URL")}
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 SESSION_CACHE_ALIAS = "default"
 
@@ -153,6 +153,12 @@ REFRESH_COOKIE_NAME = "ware_refresh_token"
 REFRESH_COOKIE_SECURE = env.bool("REFRESH_COOKIE_SECURE", default=not DEBUG)
 REFRESH_COOKIE_SAMESITE = env("REFRESH_COOKIE_SAMESITE", default="Lax" if DEBUG else "None")
 
+# جلسة السلة للزوار: في الإنتاج تقدَّم الواجهة والـ API من نطاقين فرعيين مختلفين
+# (onrender.com ضمن Public Suffix List) فيُحجب كوكي الجلسة الافتراضي (Lax) عن الطلبات
+# العابرة للموقع. None + Secure يتيح سلة الزائر مع بقاء CORS مقيداً بنطاق الواجهة.
+SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE", default=not DEBUG)
+SESSION_COOKIE_SAMESITE = env("SESSION_COOKIE_SAMESITE", default="Lax" if DEBUG else "None")
+
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=14),
@@ -180,3 +186,8 @@ UNFOLD = {
     "SITE_TITLE": "إدارة Ware",
     "SITE_HEADER": "Ware",
 }
+
+# أثناء تشغيل الاختبارات تُنفَّذ عشرات الطلبات خلال ثوانٍ — نرفع حدود الـ
+# throttling حتى لا تفشل الاختبارات بـ 429. الحدود الإنتاجية تبقى كما هي.
+if "test" in sys.argv:
+    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"auth": "100000/min", "payments": "100000/min"}

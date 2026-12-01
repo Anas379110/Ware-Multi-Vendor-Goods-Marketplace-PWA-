@@ -1,7 +1,7 @@
 <template>
   <div v-if="order">
     <h1 style="margin: 0 0 8px;">#{{ order.id }}</h1>
-    <span :class="order.status === 'confirmed' ? 'badge-success' : 'badge-danger'">{{ $t(`orders.status.${order.status}`) }}</span>
+    <span :class="order.status === 'confirmed' ? 'badge-success' : (order.status === 'cancelled' ? 'badge-danger' : 'badge-warning')">{{ $t(`orders.status.${order.status}`) }}</span>
 
     <p v-if="route.query.status === 'success'" class="text-muted" style="margin-top: 10px;">
       {{ $t("checkout.processing") }}
@@ -10,20 +10,20 @@
     <div class="card" style="margin-top: 16px;">
       <div v-for="item in order.items" :key="item.id" style="display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #eee;">
         <span>{{ item.product_name_snapshot }} × {{ item.quantity }}</span>
-        <span>{{ item.subtotal }} $</span>
+        <span>{{ formatPrice(item.subtotal) }} {{ $t("products.currency") }}</span>
       </div>
 
       <div style="display: flex; justify-content: space-between; padding-top: 10px; font-size: 14px; color: var(--color-neutral);">
         <span>{{ $t("checkout.subtotal") }}</span>
-        <span>{{ order.subtotal }} $</span>
+        <span>{{ formatPrice(order.subtotal) }} {{ $t("products.currency") }}</span>
       </div>
       <div v-if="Number(order.discount_amount) > 0" style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-success);">
         <span>{{ $t("checkout.discount") }} ({{ order.coupon_code }})</span>
-        <span>-{{ order.discount_amount }} $</span>
+        <span>-{{ formatPrice(order.discount_amount) }} {{ $t("products.currency") }}</span>
       </div>
       <div style="display: flex; justify-content: space-between; padding-top: 8px; border-top: 1px solid #eee; font-weight: 700;">
         <span>{{ $t("cart.total") }}</span>
-        <span>{{ order.total_amount }} $</span>
+        <span>{{ formatPrice(order.total_amount) }} {{ $t("products.currency") }}</span>
       </div>
     </div>
   </div>
@@ -31,6 +31,7 @@
 </template>
 
 <script setup>
+const { formatPrice } = useFormat();
 definePageMeta({ middleware: "auth" });
 
 const route = useRoute();
