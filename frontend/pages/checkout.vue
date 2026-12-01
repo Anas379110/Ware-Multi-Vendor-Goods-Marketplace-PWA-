@@ -102,7 +102,8 @@ const estimatedTotal = computed(() => {
 });
 
 async function loadAddresses() {
-  addresses.value = await request("/account/addresses");
+  const addrData = await request("/account/addresses");
+  addresses.value = addrData.results || addrData;
   if (addresses.value.length) selectedAddressId.value = addresses.value[0].id;
 }
 

@@ -13,7 +13,8 @@ export const useWishlistStore = defineStore("wishlist", {
     async fetchWishlist() {
       const { request } = useApi();
       try {
-        this.items = await request("/wishlist");
+        const wlData = await request("/wishlist");
+        this.items = wlData.results || wlData;
       } catch {
         this.items = [];
       }

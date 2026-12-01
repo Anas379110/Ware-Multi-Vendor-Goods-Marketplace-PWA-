@@ -76,7 +76,8 @@ function categoryTileStyle(slug) {
 }
 
 async function loadCategories() {
-  categories.value = await request("/categories");
+  const cats = await request("/categories");
+  categories.value = cats.results || cats;
 }
 
 async function loadProducts() {

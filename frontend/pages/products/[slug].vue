@@ -119,7 +119,8 @@ async function loadProduct() {
 }
 
 async function loadReviews() {
-  reviews.value = await request(`/products/${route.params.slug}/reviews`);
+  const revData = await request(`/products/${route.params.slug}/reviews`);
+  reviews.value = revData.results || revData;
 }
 
 async function addToCart() {
