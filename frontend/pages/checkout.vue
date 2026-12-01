@@ -71,7 +71,7 @@
     <p v-if="error" style="color: var(--color-danger);">{{ error }}</p>
 
     <button class="btn btn-accent" :disabled="!selectedAddressId || submitting" @click="submitOrder">
-      {{ submitting ? $t("checkout.processing") : `${$t("checkout.pay_now")} — ${estimatedTotal} $` }}
+      {{ submitting ? $t("checkout.processing") : `${$t("checkout.pay_now")} — ${formatPrice(estimatedTotal)} ${$t("products.currency")}` }}
     </button>
   </div>
 </template>

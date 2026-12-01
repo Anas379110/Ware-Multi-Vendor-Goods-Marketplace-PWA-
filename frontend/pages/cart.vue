@@ -7,10 +7,15 @@
     </p>
 
     <div v-else>
-      <div v-for="item in cart.items" :key="item.id" class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; flex-wrap: wrap; gap: 10px;">
-        <div>
-          <p style="font-weight: 600; margin: 0;">{{ item.product_name }}</p>
-          <p class="text-muted" style="margin: 4px 0 0;">{{ formatPrice(item.unit_price) }} {{ $t("products.currency") }} {{ $t("cart.each") }}</p>
+      <div v-for="item in cart.items" :key="item.id" class="card" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 14px;">
+          <div style="width: 74px; height: 56px; border-radius: 12px; overflow: hidden; border: 1px solid var(--color-line); flex-shrink: 0;">
+            <ProductArt :slug="item.product_name" :kind="artKind({ name: item.product_name })" :title="item.product_name" style="width: 100%; height: 100%; display: block;" />
+          </div>
+          <div>
+            <p style="font-weight: 700; margin: 0;">{{ item.product_name }}</p>
+            <p class="text-muted" style="margin: 4px 0 0;">{{ formatPrice(item.unit_price) }} {{ $t("products.currency") }} {{ $t("cart.each") }}</p>
+          </div>
         </div>
 
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -37,7 +42,7 @@
 </template>
 
 <script setup>
-const { formatPrice } = useFormat();
+const { formatPrice, artKind } = useFormat();
 const cart = useCartStore();
 
 onMounted(() => {

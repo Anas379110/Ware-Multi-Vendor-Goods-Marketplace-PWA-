@@ -60,7 +60,7 @@
     "street_details": "Address Details",
     "save_address": "Save Address",
     "payment_section": "Payment Method",
-    "stripe": "Credit Card (Stripe)",
+    "stripe": "Bank card",
     "sham_cash": "Sham Cash",
     "coupon_section": "Discount Coupon",
     "coupon_placeholder": "Enter coupon code",

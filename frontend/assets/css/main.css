@@ -358,3 +358,12 @@ a {
   font-weight: 800;
   margin: 34px 0 4px;
 }
+
+.badge-warning {
+  background: var(--color-warning);
+  color: #3d2c05;
+  border-radius: 999px;
+  padding: 3px 12px;
+  font-size: 12px;
+  font-weight: 700;
+}

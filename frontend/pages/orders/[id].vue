@@ -1,7 +1,7 @@
 <template>
   <div v-if="order">
     <h1 style="margin: 0 0 8px;">#{{ order.id }}</h1>
-    <span :class="order.status === 'confirmed' ? 'badge-success' : 'badge-danger'">{{ $t(`orders.status.${order.status}`) }}</span>
+    <span :class="order.status === 'confirmed' ? 'badge-success' : (order.status === 'cancelled' ? 'badge-danger' : 'badge-warning')">{{ $t(`orders.status.${order.status}`) }}</span>
 
     <p v-if="route.query.status === 'success'" class="text-muted" style="margin-top: 10px;">
       {{ $t("checkout.processing") }}

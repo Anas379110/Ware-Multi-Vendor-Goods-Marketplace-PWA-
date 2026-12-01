@@ -1,5 +1,8 @@
 import { defineStore } from "pinia";
 
+// وعد استعادة الجلسة المشترك — يُعاد ضبطه مع كل تحميل كامل للصفحة (وحدة جديدة).
+let hydratePromise = null;
+
 /**
  * إدارة المصادقة — بعد إصلاح SECURITY.md (الثغرة #1):
  * - Access Token يُحفَظ فقط بذاكرة المتصفح (Pinia state)، لا بأي Cookie يصل إليه JavaScript.
@@ -43,20 +46,25 @@ export const useAuthStore = defineStore("auth", {
       this.user = await request("/account/me");
     },
 
-    /** تُستدعى مرة عند بداية تحميل التطبيق لاستعادة الجلسة بصمت إن وُجدت. */
+    /** تُستدعى مرة عند بداية تحميل التطبيق لاستعادة الجلسة بصمت إن وُجدت.
+     *  وعد واحد مشترك على مستوى الوحدة: يمنع سباق طلبَي Refresh متزامنين
+     *  (التدوير يُبطل الأول) ويضمن أن middleware ينتظر اكتمال الاستعادة فعلاً. */
     async hydrate() {
-      if (this.hydrated) return;
+      if (hydratePromise) return hydratePromise;
       this.hydrated = true;
 
       const { request } = useApi();
-      try {
-        const data = await request("/auth/refresh", { method: "POST" });
-        this.accessToken = data.access;
-        await this.fetchMe();
-      } catch {
-        this.accessToken = null;
-        this.user = null;
-      }
+      hydratePromise = (async () => {
+        try {
+          const data = await request("/auth/refresh", { method: "POST" });
+          this.accessToken = data.access;
+          await this.fetchMe();
+        } catch {
+          this.accessToken = null;
+          this.user = null;
+        }
+      })();
+      return hydratePromise;
     },
 
     async logout() {
