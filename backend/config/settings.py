@@ -79,14 +79,14 @@ DATABASES = {
 }
 
 # --- Redis (Cache / Sessions / Cart) ---
+# REDIS_URL يقود نوع الـ cache: redis:// للإنتاج، locmem:// للتطوير المحلي
+# دون خدمات خارجية. الوضع الافتراضي يبقى Redis محلياً كي يظهر أي نسيان
+# للمتغير في الإنتاج بوضوح بدل فقدان صامت للجلسات.
 REDIS_URL = env("REDIS_URL", default="redis://localhost:6379/0")
-CACHES = {
-    "default": {
-        "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": REDIS_URL,
-        "OPTIONS": {"CLIENT_CLASS": "django_redis.client.DefaultClient"},
-    }
-}
+if REDIS_URL.startswith("locmem"):
+    CACHES = {"default": {"BACKEND": "django.core.cache.backends.locmem.LocMemCache", "LOCATION": "ware-local"}}
+else:
+    CACHES = {"default": env.cache("REDIS_URL")}
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 SESSION_CACHE_ALIAS = "default"
 
