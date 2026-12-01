@@ -38,7 +38,7 @@
         </button>
       </div>
       <p v-if="couponResult" class="text-muted" style="margin-top: 8px; color: var(--color-success);">
-        {{ $t("checkout.coupon_applied") }}: -{{ couponResult.discount }} $
+        {{ $t("checkout.coupon_applied") }}: -{{ formatPrice(couponResult.discount) }} {{ $t("products.currency") }}
       </p>
       <p v-if="couponError" style="color: var(--color-danger); margin-top: 8px;">{{ couponError }}</p>
     </section>
@@ -56,15 +56,15 @@
     <div class="card" style="margin-bottom: 16px;">
       <div style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-neutral); margin-bottom: 4px;">
         <span>{{ $t("checkout.subtotal") }}</span>
-        <span>{{ cart.total }} $</span>
+        <span>{{ formatPrice(cart.total) }} {{ $t("products.currency") }}</span>
       </div>
       <div v-if="couponResult" style="display: flex; justify-content: space-between; font-size: 14px; color: var(--color-success); margin-bottom: 4px;">
         <span>{{ $t("checkout.discount") }}</span>
-        <span>-{{ couponResult.discount }} $</span>
+        <span>-{{ formatPrice(couponResult.discount) }} {{ $t("products.currency") }}</span>
       </div>
       <div style="display: flex; justify-content: space-between; font-weight: 700; font-size: 17px; margin-top: 8px; border-top: 1px solid #eee; padding-top: 8px;">
         <span>{{ $t("cart.total") }}</span>
-        <span>{{ estimatedTotal }} $</span>
+        <span>{{ formatPrice(estimatedTotal) }} {{ $t("products.currency") }}</span>
       </div>
     </div>
 
@@ -77,6 +77,7 @@
 </template>
 
 <script setup>
+const { formatPrice } = useFormat();
 definePageMeta({ middleware: "auth" });
 
 const { request } = useApi();

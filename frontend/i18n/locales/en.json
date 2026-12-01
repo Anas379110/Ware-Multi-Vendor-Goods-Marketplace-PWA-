@@ -10,11 +10,18 @@
   },
   "home": {
     "title": "All Syrian Industrial & Commercial Products",
-    "subtitle": "Browse, choose, and pay confidently via Stripe or Sham Cash.",
+    "subtitle": "A Syrian marketplace bringing local industry and trade together — browse categories, compare prices, and order with confidence",
     "categories": "Categories",
     "all": "All",
     "loading": "Loading products...",
-    "empty": "No matching products — try a different category or search."
+    "empty": "No matching products — try a different category or search.",
+    "cta": "Browse products",
+    "trust": [
+      "Made in Syria",
+      "Prices in Syrian pounds",
+      "Simple ordering and tracking"
+    ],
+    "products_title": "Latest products"
   },
   "product": {
     "add_to_cart": "Add to Cart",
@@ -93,5 +100,8 @@
   },
   "footer": {
     "tagline": "E-commerce platform for Syrian industrial & commercial products"
+  },
+  "products": {
+    "currency": "SYP"
   }
 }

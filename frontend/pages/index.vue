@@ -1,48 +1,61 @@
 <template>
   <div>
-    <section
-      style="
-        background: linear-gradient(135deg, var(--color-primary), #093457);
-        color: #fff;
-        border-radius: 16px;
-        padding: 40px 28px;
-        margin-bottom: 28px;
-      "
-    >
-      <h1 style="font-size: 26px; margin: 0 0 8px; font-weight: 800;">{{ $t("home.title") }}</h1>
-      <p style="opacity: .9; margin: 0; max-width: 520px;">{{ $t("home.subtitle") }}</p>
-    </section>
-
-    <section v-if="categories.length" style="margin-bottom: 28px;">
-      <h2 style="font-size: 16px; margin: 0 0 12px; color: var(--color-neutral);">{{ $t("home.categories") }}</h2>
-      <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px;">
-        <button
-          class="cat-tile"
-          :style="categoryTileStyle(null)"
-          @click="selectCategory(null)"
-        >
-          <LayoutGrid :size="22" />
-          <span style="font-size: 12.5px; margin-top: 6px;">{{ $t("home.all") }}</span>
-        </button>
-        <button
-          v-for="cat in categories"
-          :key="cat.id"
-          class="cat-tile"
-          :style="categoryTileStyle(cat.slug)"
-          @click="selectCategory(cat.slug)"
-        >
-          <CategoryIcon :name="cat.icon" :size="22" />
-          <span style="font-size: 12.5px; margin-top: 6px;">{{ cat.name }}</span>
-        </button>
+    <section class="hero">
+      <div class="hero-blob" style="width: 340px; height: 340px; top: -120px; inset-inline-start: -90px; background: rgba(186, 117, 23, 0.28);" aria-hidden="true" />
+      <div class="hero-blob" style="width: 400px; height: 400px; bottom: -160px; inset-inline-end: -80px; background: rgba(9, 50, 88, 0.7);" aria-hidden="true" />
+      <div class="hero-inner">
+        <div>
+          <h1 class="hero-title">{{ $t("home.title") }}</h1>
+          <p class="hero-sub">{{ $t("home.subtitle") }}</p>
+          <a href="#products" class="hero-cta">{{ $t("home.cta") }}</a>
+          <ul class="hero-trust">
+            <li v-for="item in $tm('home.trust')" :key="item">{{ $rt(item) }}</li>
+          </ul>
+        </div>
+        <div class="hero-collage" aria-hidden="true">
+          <div class="hero-collage-item" style="top: 8px; inset-inline-start: 6px; width: 210px; transform: rotate(-6deg);">
+            <ProductArt slug="hero-a" kind="headphones" title="" style="width: 100%; aspect-ratio: 4/5; display: block;" />
+          </div>
+          <div class="hero-collage-item" style="top: 90px; inset-inline-end: 10px; width: 185px; transform: rotate(5deg);">
+            <ProductArt slug="hero-b" kind="lamp" title="" style="width: 100%; aspect-ratio: 4/5; display: block;" />
+          </div>
+          <div class="hero-collage-item" style="bottom: 0; inset-inline-start: 120px; width: 160px; transform: rotate(-2deg);">
+            <ProductArt slug="hero-c" kind="shirt" title="" style="width: 100%; aspect-ratio: 4/5; display: block;" />
+          </div>
+        </div>
       </div>
     </section>
 
-    <p v-if="pending" class="text-muted">{{ $t("home.loading") }}</p>
-    <p v-else-if="!products.length" class="text-muted">{{ $t("home.empty") }}</p>
+    <div class="container">
+      <section v-if="categories.length">
+        <h2 class="section-title">{{ $t("home.categories") }}</h2>
+        <div class="chip-row">
+          <button class="chip" :class="{ active: activeCategory === null }" @click="selectCategory(null)">
+            <LayoutGrid :size="16" />
+            {{ $t("home.all") }}
+          </button>
+          <button
+            v-for="cat in categories"
+            :key="cat.id"
+            class="chip"
+            :class="{ active: activeCategory === cat.slug }"
+            @click="selectCategory(cat.slug)"
+          >
+            <CategoryIcon :name="cat.icon" :size="16" />
+            {{ cat.name }}
+          </button>
+        </div>
+      </section>
 
-    <section v-else style="display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px;">
-      <ProductCard v-for="product in products" :key="product.id" :product="product" />
-    </section>
+      <section id="products">
+        <h2 class="section-title">{{ $t("home.products_title") }}</h2>
+        <p v-if="pending" class="text-muted">{{ $t("home.loading") }}</p>
+        <p v-else-if="!products.length" class="text-muted">{{ $t("home.empty") }}</p>
+        <div v-else class="product-grid">
+          <ProductCard v-for="product in products" :key="product.id" :product="product" />
+        </div>
+      </section>
+    </div>
   </div>
 </template>
 
@@ -57,23 +70,6 @@ const products = ref([]);
 const categories = ref([]);
 const pending = ref(true);
 const activeCategory = ref(route.query.category || null);
-
-function categoryTileStyle(slug) {
-  const active = activeCategory.value === slug;
-  return {
-    display: "flex",
-    flexDirection: "column",
-    alignItems: "center",
-    justifyContent: "center",
-    padding: "14px 8px",
-    borderRadius: "12px",
-    border: active ? "2px solid var(--color-primary)" : "1px solid #e5e2d9",
-    background: active ? "#eaf1f7" : "#fff",
-    color: active ? "var(--color-primary)" : "var(--color-neutral)",
-    cursor: "pointer",
-    fontFamily: "inherit",
-  };
-}
 
 async function loadCategories() {
   const cats = await request("/categories");
