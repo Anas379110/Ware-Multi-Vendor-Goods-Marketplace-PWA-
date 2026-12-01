@@ -180,3 +180,8 @@ UNFOLD = {
     "SITE_TITLE": "إدارة Ware",
     "SITE_HEADER": "Ware",
 }
+
+# أثناء تشغيل الاختبارات تُنفَّذ عشرات الطلبات خلال ثوانٍ — نرفع حدود الـ
+# throttling حتى لا تفشل الاختبارات بـ 429. الحدود الإنتاجية تبقى كما هي.
+if "test" in sys.argv:
+    REST_FRAMEWORK["DEFAULT_THROTTLE_RATES"] = {"auth": "100000/min", "payments": "100000/min"}
