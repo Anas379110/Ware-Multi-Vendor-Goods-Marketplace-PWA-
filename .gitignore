@@ -31,3 +31,9 @@ media/
 
 # Logs
 *.log
+
+# internal tooling (kept private)
+CLAUDE.md
+AGENTS.md
+.claude/
+.github/copilot-instructions.md
