@@ -16,4 +16,4 @@ RUN DEBUG=True REDIS_URL=locmem://build python manage.py collectstatic --noinput
 EXPOSE 8000
 
 # Apply migrations, then serve. PORT is provided by the host (Render sets it).
-CMD ["sh", "-c", "python manage.py migrate --noinput && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60"]
+CMD ["sh", "-c", "python manage.py migrate --noinput && python manage.py seed_sample && gunicorn config.wsgi:application --bind 0.0.0.0:${PORT:-8000} --workers 2 --timeout 60"]
