@@ -1,10 +1,17 @@
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
+from django.http import JsonResponse
 from django.urls import include, path
+
+
+def health(_request):
+    return JsonResponse({"status": "ok", "service": "ware-api"})
+
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("api/v1/health/", health),
     path("api/v1/auth/", include("accounts.urls")),
     path("api/v1/account/", include("accounts.account_urls")),
     path("api/v1/", include("catalog.urls")),
