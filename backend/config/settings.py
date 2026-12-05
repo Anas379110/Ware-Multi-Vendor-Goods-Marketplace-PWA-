@@ -90,6 +90,9 @@ else:
 SESSION_ENGINE = "django.contrib.sessions.backends.cache"
 SESSION_CACHE_ALIAS = "default"
 
+# Several apps may share one free Upstash database; the prefix isolates Ware's keys.
+CACHES["default"]["KEY_PREFIX"] = env("CACHE_KEY_PREFIX", default="ware")
+
 # أثناء تشغيل الاختبارات (python manage.py test) لا نتطلب Redis فعلياً —
 # نستخدم Cache محلي بالذاكرة بدل django-redis لتفادي الاعتماد على خدمة خارجية
 # في بيئة CI أو أي جهاز مطوّر لا يشغّل Redis محلياً وقت الاختبار فقط.
