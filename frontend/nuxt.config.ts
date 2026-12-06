@@ -26,6 +26,15 @@ export default defineNuxtConfig({
     head: {
       title: "Ware — المنتجات الصناعية والتجارية السورية",
       meta: [
+        { property: "og:type", content: "website" },
+        { property: "og:title", content: "Ware — المنتجات الصناعية والتجارية السورية" },
+        { property: "og:description", content: "منصة Ware للتجارة الإلكترونية — كل المنتجات الصناعية والتجارية السورية." },
+        { property: "og:url", content: "https://ware-marketplace.vercel.app/" },
+        { property: "og:image", content: "https://ware-marketplace.vercel.app/og.png" },
+        { property: "og:image:width", content: "1200" },
+        { property: "og:image:height", content: "630" },
+        { name: "twitter:card", content: "summary_large_image" },
+        { name: "twitter:image", content: "https://ware-marketplace.vercel.app/og.png" },
         { name: "theme-color", content: "#0C447C" },
         { name: "description", content: "منصة Ware للتجارة الإلكترونية — كل المنتجات الصناعية والتجارية السورية." },
       ],
